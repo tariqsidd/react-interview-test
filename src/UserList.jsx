@@ -6,23 +6,21 @@ const renderCounts = {};
 
 export default function UserList() {
   const [users, setUsers] = useState([]);
-  const [selectedIds, setSelectedIds] = useState([]);
 
   useEffect(() => {
     fetchUsers().then(setUsers);
   }, []);
 
   const toggleUser = (user) => {
-    if (selectedIds.includes(user.id)) {
-      setSelectedIds(selectedIds.filter((id) => id !== user.id));
-    } else {
-      setSelectedIds([...selectedIds, user.id]);
-    }
+    const updated = [...users];
+    const index = updated.findIndex((u) => u.id === user.id);
+    updated[index] = { ...updated[index], checked: !updated[index].checked };
+    setUsers(updated);
   };
 
   const renderCard = (user, index) => {
     renderCounts[user.id] = (renderCounts[user.id] || 0) + 1;
-    const isSelected = selectedIds.includes(user.id);
+    const isSelected = user.checked;
 
     return (
       <div
@@ -58,7 +56,7 @@ export default function UserList() {
   };
 
   const printSelected = () => {
-    console.log('Selected user ids:', selectedIds);
+    console.log('Selected user ids:', users.filter((u) => u.checked).map((u) => u.id));
   };
 
   return (

@@ -11,6 +11,7 @@ export function fetchUsers() {
       contact: `+92 3${String(id).padStart(9, '0').slice(0, 2)} ${String(id * 7919).padStart(7, '0').slice(-7)}`,
       role: ROLES[id % ROLES.length],
       salary: 50000 + ((id * 3571) % 250000),
+      checked: false,
     };
   });
   return new Promise((resolve) => setTimeout(() => resolve(users), 400));
