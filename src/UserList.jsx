@@ -1,44 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchUsers } from './api';
 
-// Har card apni render count dikhata hai. Ek checkbox click karo aur dekho kitne cards ka number barhta hai.
-function UserCard({ user, selectedIds, onToggle, index }) {
-  const renders = useRef(0);
-  renders.current++;
-
-  const isSelected = selectedIds.includes(user.id);
-
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: 12,
-        marginBottom: 8,
-        background: isSelected ? '#e8f0fe' : '#fff',
-        border: '1px solid #ddd',
-        borderRadius: 8,
-      }}
-    >
-      <input type="checkbox" checked={isSelected} onChange={() => onToggle(user)} />
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: 600 }}>
-          #{index + 1} {user.name}
-        </div>
-        <div style={{ fontSize: 13, color: '#555' }}>
-          {user.contact} · {user.role}
-        </div>
-      </div>
-      <div style={{ fontWeight: 600 }}>
-        {new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR' }).format(user.salary)}
-      </div>
-      <span style={{ fontSize: 11, color: '#c00', minWidth: 70, textAlign: 'right' }}>
-        renders: {renders.current}
-      </span>
-    </div>
-  );
-}
+// Har card kitni baar render hua (id -> count). Ek checkbox click karo aur dekho kitne cards ka number barhta hai.
+const renderCounts = {};
 
 export default function UserList() {
   const [users, setUsers] = useState([]);
@@ -56,6 +20,43 @@ export default function UserList() {
     }
   };
 
+  const renderCard = (user, index) => {
+    renderCounts[user.id] = (renderCounts[user.id] || 0) + 1;
+    const isSelected = selectedIds.includes(user.id);
+
+    return (
+      <div
+        key={index}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: 12,
+          marginBottom: 8,
+          background: isSelected ? '#e8f0fe' : '#fff',
+          border: '1px solid #ddd',
+          borderRadius: 8,
+        }}
+      >
+        <input type="checkbox" checked={isSelected} onChange={() => toggleUser(user)} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 600 }}>
+            #{index + 1} {user.name}
+          </div>
+          <div style={{ fontSize: 13, color: '#555' }}>
+            {user.contact} · {user.role}
+          </div>
+        </div>
+        <div style={{ fontWeight: 600 }}>
+          {new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR' }).format(user.salary)}
+        </div>
+        <span style={{ fontSize: 11, color: '#c00', minWidth: 70, textAlign: 'right' }}>
+          renders: {renderCounts[user.id]}
+        </span>
+      </div>
+    );
+  };
+
   const printSelected = () => {
     console.log('Selected user ids:', selectedIds);
   };
@@ -66,9 +67,7 @@ export default function UserList() {
 
       {users.length === 0 && <p>Loading...</p>}
 
-      {users.map((user, index) => (
-        <UserCard key={index} user={user} index={index} selectedIds={selectedIds} onToggle={toggleUser} />
-      ))}
+      {users.map(renderCard)}
 
       <button
         onClick={printSelected}
