@@ -1,4 +1,4 @@
-// Fake backend: ek hi call me poore 500 users. Isko change karne ki zaroorat nahi.
+// Fake backend: ek hi call me poore 500 users.
 const ROLES = ['Admin', 'Manager', 'Developer', 'Designer', 'QA', 'Support'];
 const NAMES = ['Ali', 'Sara', 'Ahmed', 'Fatima', 'Usman', 'Ayesha', 'Bilal', 'Zainab', 'Hamza', 'Hira'];
 
